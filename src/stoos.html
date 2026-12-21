@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Neujahr uf em Stoos 2026/2027 - aq1</title>
-  <meta name="description" content="Infos zu unseren Neujahrs-Tagen im Flamberghuis auf dem Stoos, 30.12.2026 bis 2.1.2027.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="/styles.css">
-  <script type="module" src="/plan-view.js"></script>
+  <script type="module" src="/stoos.js"></script>
 </head>
 <body>
   <header class="hero">
@@ -22,6 +23,7 @@
     <h2>Wer ist dabei</h2>
     <ul>
       <li>Iris + Felix</li>
+      <li>Steffi</li>
       <li>Rabea + Martin</li>
       <li>Anna-Lena und Co</li>
       <li>Jungmannschaft (Lara, Marino, Timo, Jael)</li>
@@ -29,27 +31,21 @@
 
     <h2>Kosten</h2>
     <ul>
-      <li>25.– pro Person und Nacht</li>
+      <li>20.– pro Person und Nacht</li>
       <li>dazu kocht jede Gruppe einmal Znacht für alle und trägt die Kosten dafür. Ganz unkompliziert.</li>
     </ul>
 
     <h2>Essen und Einkaufen</h2>
 
-    <h3>Wer kocht was</h3>
-    <div id="meal-plan">
-      <p>Jede Gruppe übernimmt ein Znacht, vom Einkaufen über den Transport bis zum Kochen.</p>
-    </div>
-    <p class="hint">Eintragen könnt ihr euch über einen separaten Link, den ihr von uns bekommen habt.</p>
-
     <h3>Zmorge</h3>
-    <p>Ums Zmorge kümmern sich Iris und Felix.</p>
+    <p>Ums Zmorge kümmern sich Iris, Felix und Steffi.</p>
     <p>Im Haus stehen zwei Nespresso-Maschinen. Ein paar Kapseln bringen wir mit. Wer ohne seine Lieblingskapseln nicht in den Tag kommt, packt sie am besten selber ein ☕</p>
 
     <h3>Zmittag</h3>
     <p>Organisieren wir nicht, tagsüber sind eh die meisten unterwegs.</p>
 
     <h3>Znacht</h3>
-    <p>Jede Gruppe übernimmt ein Znacht: einkaufen, rüberschleppen, kochen. Wer welchen Abend macht, steht oben in der Tabelle.</p>
+    <p>Jede Gruppe übernimmt ein Znacht: einkaufen, rüberschleppen, kochen. Wer welchen Abend macht, steht unten in der Tabelle.</p>
     <p>Klar helfen wir einander beim Kochen, Tischdecken und Abwaschen. Aber die jeweilige Gruppe hat den Lead 🙂</p>
 
     <h3>Küche</h3>
@@ -58,6 +54,16 @@
 
     <h3>Einkaufen</h3>
     <p>Einen richtigen Laden gibt es auf dem Stoos nicht mehr, nur noch einen kleinen Touristenshop. Dort gibt's das Nötigste, aber teuer. Bringt also am besten alles von zu Hause mit oder kauft in Schwyz ein.</p>
+
+    <h3>Wer kocht was</h3>
+    <p>Sucht euch einen freien Abend aus, klickt auf «Übernehmen» und schreibt rein, was es gibt.</p>
+    <div id="planner"><p class="hint">Lade…</p></div>
+
+    <h3>Extras</h3>
+    <p>Esst ihr vegetarisch, habt ihr eine Allergie oder bringt ihr etwas Spezielles mit (Wein, Spiele …)? Schreibt's hier rein.</p>
+    <div id="extras"><p class="hint">Lade…</p></div>
+
+    <p class="hint">Eure eigenen Einträge sind grün, die könnt ihr jederzeit ändern oder löschen. Sie sind an diesen Browser gebunden, siehe <a href="#device">ganz unten</a>.</p>
 
     <h2>Flamberghuis</h2>
     <p>Alle offiziellen Infos zum Haus findet ihr auf <a href="https://www.flamberghuis.ch">www.flamberghuis.ch</a>.</p>
@@ -91,6 +97,18 @@
     <p>Kurz vor dem Flamberghuis: Geht übers Brüggli und versucht nicht, durchs Tobel abzukürzen 🙂</p>
 
     <p class="signoff">Wird cool, mer freued eus!</p>
+
+    <section class="device" id="device">
+      <p>
+        Eure Einträge sind an diesen Browser gebunden. Wollt ihr sie auch auf einem anderen Gerät
+        bearbeiten, öffnet dort diesen persönlichen Link (nicht weitergeben):
+      </p>
+      <div class="cell-form">
+        <input id="device-link" readonly aria-label="Persönlicher Link">
+        <div class="cell-actions"><button id="copy-link" type="button">Link kopieren</button></div>
+      </div>
+    </section>
   </main>
+  <p id="status" class="toast" role="status" aria-live="polite" hidden></p>
 </body>
 </html>

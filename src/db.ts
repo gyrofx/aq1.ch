@@ -13,6 +13,20 @@ export interface MealRow {
   updated_at: string;
 }
 
+export interface ExtraRow {
+  id: number;
+  who: string;
+  text: string;
+  owner_hash: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExtraInput {
+  who: string;
+  text: string;
+}
+
 export interface MealInput {
   who: string;
   menu: string;
@@ -38,6 +52,14 @@ export function openDb(dataDir: string) {
     updated_at TEXT NOT NULL,
     UNIQUE(day, meal)
   )`);
+  db.run(`CREATE TABLE IF NOT EXISTS extras (
+    id INTEGER PRIMARY KEY,
+    who TEXT NOT NULL,
+    text TEXT NOT NULL,
+    owner_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`);
 
   const listStmt = db.query<MealRow, []>("SELECT * FROM meals ORDER BY day, meal");
   const getStmt = db.query<MealRow, { id: number }>("SELECT * FROM meals WHERE id = $id");
@@ -53,6 +75,17 @@ export function openDb(dataDir: string) {
   );
   const deleteStmt = db.query<null, { id: number }>("DELETE FROM meals WHERE id = $id");
 
+  const extraListStmt = db.query<ExtraRow, []>("SELECT * FROM extras ORDER BY created_at, id");
+  const extraGetStmt = db.query<ExtraRow, { id: number }>("SELECT * FROM extras WHERE id = $id");
+  const extraInsertStmt = db.query<ExtraRow, Record<string, string>>(
+    `INSERT INTO extras (who, text, owner_hash, created_at, updated_at)
+     VALUES ($who, $text, $owner_hash, $now, $now) RETURNING *`,
+  );
+  const extraUpdateStmt = db.query<ExtraRow, Record<string, string | number>>(
+    "UPDATE extras SET who = $who, text = $text, updated_at = $now WHERE id = $id RETURNING *",
+  );
+  const extraDeleteStmt = db.query<null, { id: number }>("DELETE FROM extras WHERE id = $id");
+
   return {
     list: () => listStmt.all(),
     get: (id: number) => getStmt.get({ id }),
@@ -62,6 +95,15 @@ export function openDb(dataDir: string) {
     update: (id: number, input: MealInput) =>
       updateStmt.get({ id, ...input, updated_at: new Date().toISOString() }),
     remove: (id: number) => deleteStmt.run({ id }),
+    extras: {
+      list: () => extraListStmt.all(),
+      get: (id: number) => extraGetStmt.get({ id }),
+      insert: (input: ExtraInput, ownerHash: string) =>
+        extraInsertStmt.get({ ...input, owner_hash: ownerHash, now: new Date().toISOString() })!,
+      update: (id: number, input: ExtraInput) =>
+        extraUpdateStmt.get({ id, ...input, now: new Date().toISOString() }),
+      remove: (id: number) => extraDeleteStmt.run({ id }),
+    },
     close: () => db.close(),
   };
 }

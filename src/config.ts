@@ -5,9 +5,9 @@ export type Meal = "zmorge" | "znacht";
 /** `meals` can be claimed in the planner; `fixed` cells are shown read-only. */
 export const SLOTS: { day: string; label: string; meals: Meal[]; fixed?: Partial<Record<Meal, string>> }[] = [
   { day: "2026-12-30", label: "Mi 30.12.", meals: ["znacht"] },
-  { day: "2026-12-31", label: "Do 31.12.", meals: ["znacht"], fixed: { zmorge: "Iris + Felix" } },
-  { day: "2027-01-01", label: "Fr 1.1.", meals: ["znacht"], fixed: { zmorge: "Iris + Felix" } },
-  { day: "2027-01-02", label: "Sa 2.1.", meals: [], fixed: { zmorge: "Iris + Felix" } },
+  { day: "2026-12-31", label: "Do 31.12.", meals: ["znacht"], fixed: { zmorge: "Iris, Felix + Steffi" } },
+  { day: "2027-01-01", label: "Fr 1.1.", meals: ["znacht"], fixed: { zmorge: "Iris, Felix + Steffi" } },
+  { day: "2027-01-02", label: "Sa 2.1.", meals: [], fixed: { zmorge: "Iris, Felix + Steffi" } },
 ];
 
 export const MEAL_LABELS: Record<Meal, string> = {
@@ -15,7 +15,7 @@ export const MEAL_LABELS: Record<Meal, string> = {
   znacht: "Znacht",
 };
 
-export const LIMITS = { who: 60, menu: 500, note: 500 };
+export const LIMITS = { who: 60, menu: 500, note: 500, text: 500 };
 
 export function isValidSlot(day: unknown, meal: unknown): boolean {
   return SLOTS.some((s) => s.day === day && (s.meals as string[]).includes(meal as string));

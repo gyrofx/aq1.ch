@@ -15,14 +15,6 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-export async function fetchMeals(ownerToken) {
-  const res = await fetch("/api/meals", {
-    headers: ownerToken ? { "X-Owner-Token": ownerToken } : {},
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
-
 export function entryContent(entry) {
   return [
     el("div", { class: "cell-who" }, entry.who),

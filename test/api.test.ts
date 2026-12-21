@@ -36,6 +36,8 @@ function req(method: string, path: string, token?: string, body?: unknown) {
 }
 
 const api = `/api/${SECRET}/meals`;
+const extrasApi = `/api/${SECRET}/extras`;
+const planApi = `/api/${SECRET}/plan`;
 const dinner = { day: "2026-12-31", meal: "znacht", who: "Familie Winter", menu: "Raclette", note: "" };
 
 describe("meal API", () => {
@@ -85,15 +87,20 @@ describe("meal API", () => {
   });
 
   test("GET marks own entries and never leaks owner_hash", async () => {
-    const asBob = await (await req("GET", "/api/meals", BOB)).json();
-    expect(asBob.entries).toHaveLength(1);
-    expect(asBob.entries[0].mine).toBe(false);
-    expect(asBob.entries[0].owner_hash).toBeUndefined();
+    const asBob = await (await req("GET", planApi, BOB)).json();
+    expect(asBob.meals).toHaveLength(1);
+    expect(asBob.meals[0].mine).toBe(false);
+    expect(asBob.meals[0].owner_hash).toBeUndefined();
     expect(JSON.stringify(asBob)).not.toContain(ALICE);
 
-    const asAlice = await (await req("GET", "/api/meals", ALICE)).json();
-    expect(asAlice.entries[0].mine).toBe(true);
+    const asAlice = await (await req("GET", planApi, ALICE)).json();
+    expect(asAlice.meals[0].mine).toBe(true);
     expect(asAlice.slots).toHaveLength(4);
+  });
+
+  test("reading needs the secret", async () => {
+    expect((await req("GET", "/api/meals")).status).toBe(404);
+    expect((await req("GET", "/api/wrong/plan")).status).toBe(404);
   });
 
   test("owner can update", async () => {
@@ -113,26 +120,57 @@ describe("meal API", () => {
   });
 });
 
+describe("extras API", () => {
+  let id: number;
+
+  test("create, list and validate", async () => {
+    const res = await req("POST", extrasApi, ALICE, { who: "Rabea + Martin", text: "Martin isst vegetarisch" });
+    expect(res.status).toBe(201);
+    id = (await res.json()).id;
+    expect((await req("POST", extrasApi, ALICE, { who: "Rabea + Martin", text: "Raclette-Öfeli" })).status).toBe(201);
+    expect((await req("POST", extrasApi, ALICE, { who: "x", text: "  " })).status).toBe(400);
+    expect((await req("POST", extrasApi, ALICE, { who: "", text: "x" })).status).toBe(400);
+    expect((await req("POST", extrasApi, ALICE, { who: "x", text: "y".repeat(501) })).status).toBe(400);
+    expect((await req("POST", extrasApi, undefined, { who: "x", text: "y" })).status).toBe(401);
+
+    const plan = await (await req("GET", planApi, BOB)).json();
+    expect(plan.extras.map((e: { text: string }) => e.text)).toEqual(["Martin isst vegetarisch", "Raclette-Öfeli"]);
+    expect(plan.extras[0].mine).toBe(false);
+    expect(plan.extras[0].owner_hash).toBeUndefined();
+  });
+
+  test("only the owner or admin can change", async () => {
+    expect((await req("PUT", `${extrasApi}/${id}`, BOB, { who: "Bob", text: "hack" })).status).toBe(403);
+    expect((await req("DELETE", `${extrasApi}/${id}`, BOB)).status).toBe(403);
+    const res = await req("PUT", `${extrasApi}/${id}`, ALICE, { who: "Rabea + Martin", text: "Rabea isst vegetarisch" });
+    expect(res.status).toBe(200);
+    expect((await res.json()).text).toBe("Rabea isst vegetarisch");
+    expect((await req("DELETE", `${extrasApi}/${id}`, ADMIN)).status).toBe(200);
+    expect((await req("DELETE", `${extrasApi}/${id}`, ALICE)).status).toBe(404);
+  });
+
+  test("writes without the secret are 404", async () => {
+    expect((await req("POST", "/api/wrong/extras", ALICE, { who: "x", text: "y" })).status).toBe(404);
+  });
+});
+
 describe("pages", () => {
-  test("info page and planner are served", async () => {
-    const info = await fetch(`${base}/neujahr-uf-em-stoos/`);
-    expect(info.status).toBe(200);
-    expect(await info.text()).toContain("Flamberghuis");
-
-    const planner = await fetch(`${base}/neujahr-uf-em-stoos/${SECRET}`);
-    expect(planner.status).toBe(200);
-    expect(planner.headers.get("X-Robots-Tag")).toContain("noindex");
-  });
-
-  test("directory without slash redirects", async () => {
-    const res = await fetch(`${base}/neujahr-uf-em-stoos`, { redirect: "manual" });
-    expect(res.status).toBe(301);
-  });
-
-  test("planner source is not reachable without the secret, unknown paths 404", async () => {
+  test("home is public, the Stoos page only behind the secret", async () => {
+    expect((await fetch(`${base}/`)).status).toBe(200);
+    expect((await fetch(`${base}/neujahr-uf-em-stoos/`)).status).toBe(404);
+    expect((await fetch(`${base}/neujahr-uf-em-stoos`)).status).toBe(404);
     expect((await fetch(`${base}/neujahr-uf-em-stoos/wrong`)).status).toBe(404);
-    expect((await fetch(`${base}/planen.html`)).status).toBe(404);
-    expect((await fetch(`${base}/..%2fsrc%2fplanen.html`)).status).toBe(404);
-    expect((await fetch(`${base}/..%2f..%2fserver.ts`)).status).toBe(404);
+
+    const page = await fetch(`${base}/neujahr-uf-em-stoos/${SECRET}`);
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("Flamberghuis");
+    expect(page.headers.get("X-Robots-Tag")).toContain("noindex");
+    expect(page.headers.get("Referrer-Policy")).toBe("no-referrer");
+  });
+
+  test("page source and server files are not reachable", async () => {
+    for (const path of ["/stoos.html", "/..%2fsrc%2fstoos.html", "/..%2f..%2fserver.ts", "/..%2fdata%2fstoos.sqlite"]) {
+      expect((await fetch(base + path)).status).toBe(404);
+    }
   });
 });

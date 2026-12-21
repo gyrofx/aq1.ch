@@ -195,6 +195,35 @@ img { max-width: 100%; }
   }
 }
 
+/* Extras */
+.content .extras { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.5rem; }
+.content .extras li + li { margin-top: 0; }
+.extra {
+  padding: 0.75rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.extra.mine { background: var(--mine); border-color: var(--mine-line); }
+.extra-new { border-style: dashed; }
+.extra-new > .cell-who { margin-bottom: 0.4rem; }
+
+/* Status toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  max-width: min(32rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+}
+
 /* Planner */
 .planner-intro { color: var(--muted); }
 
@@ -220,6 +249,7 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .cell-form input,
 .cell-form textarea {
   font: inherit;
+  font-weight: 400;
   font-size: 1rem;
   width: 100%;
   padding: 0.45rem 0.6rem;
