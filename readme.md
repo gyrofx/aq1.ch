@@ -30,4 +30,4 @@ docker build -t aq1 .
 docker run -p 3000:3000 -v aq1-data:/data -e PLAN_SECRET=change-me aq1
 ```
 
-Admin Link: https://s.geo.admin.ch/4ectja818ykz
+Map edit link (map.geo.admin.ch drawing used on the Stoos page): https://s.geo.admin.ch/4ufjhvgsipav
